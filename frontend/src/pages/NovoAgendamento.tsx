@@ -165,7 +165,7 @@ export default function NovoAgendamento() {
     }
     navigate(`/agenda?data=${data}`);
   } catch (e) {
-    console.error("Erro ao salvar agendamento:", e);
+    console.error("Erro ao salvar agendamento aqui :", e);
     setErro(
       editando
         ? "Não foi possível salvar as alterações. Verifique os dados e tente novamente."
