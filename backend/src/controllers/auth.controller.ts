@@ -14,8 +14,15 @@ import {
 
 export async function register(req: Request, res: Response) {
   try {
-    const { nome, email, password, titulo, crefito } = req.body
-    const result = await registerService(nome, email, password, titulo, crefito)
+    const { nome, email, password, titulo, crefito, termosVersao } = req.body
+    const result = await registerService(
+      nome,
+      email,
+      password,
+      titulo,
+      crefito,
+      termosVersao
+    )
     res.status(201).json(result)
   } catch (e: any) {
     res.status(400).json({ error: e.message })

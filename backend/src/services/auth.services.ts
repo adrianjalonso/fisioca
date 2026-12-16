@@ -8,10 +8,16 @@ export async function registerService(
   email: string,
   password: string,
   titulo: string,
-  crefito: string
+  crefito: string,
+  termosVersao: string
 ) {
   if (!nome || !email || !password) {
     throw new Error("Todos os campos são obrigatorios")
+  }
+
+  const versaoTermos = String(termosVersao ?? "").trim()
+  if (!versaoTermos) {
+    throw new Error("É necessário aceitar os termos de uso")
   }
 
   const emailNormalizado = email.trim().toLowerCase()
@@ -59,6 +65,8 @@ export async function registerService(
       titulo: titulo,
       crefito: crefito,
       auth_id: authId,
+      termos_versao: versaoTermos,
+      termos_aceitos_em: new Date().toISOString(),
     })
     .select()
     .single()
