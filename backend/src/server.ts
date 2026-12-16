@@ -22,7 +22,7 @@ app.use("/dashboard", dashboardRouter)
 app.use("/evolucoes", evolucoesRouter)
 
 app.get("/", (req,res)=>{
-  res.send("API do FisioHub funcionandoo!")
+  res.send("API do Fisioca funcionando!")
 })
 
 app.use("/auth",router)

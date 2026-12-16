@@ -100,7 +100,7 @@ export default function Cadastro() {
                   <span className="material-symbols-outlined">ecg_heart</span>
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-black">
-                  FisioHub
+                  Fisioca
                 </h1>
               </div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
