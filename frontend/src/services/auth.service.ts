@@ -68,7 +68,12 @@ export function changePassword(
   senhaAtual: string,
   novaSenha: string
 ) {
-  return request<{ message: string; token: string; expiresAt: number }>("/auth/alterar-senha", {
+  return request<{
+    message: string;
+    token: string;
+    refreshToken: string;
+    expiresAt: number;
+  }>("/auth/alterar-senha", {
     method: "PATCH",
     body: JSON.stringify({ senhaAtual, novaSenha }),
   });

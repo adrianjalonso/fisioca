@@ -1,16 +1,53 @@
-import { logout } from "./auth"
+import { lerRefreshToken, logout, salvarSessao } from "./auth"
 
 export const API_URL = (
   import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 ).replace(/\/+$/, "")
 
-export async function api<T = any>(
-  caminho: string,
-  opcoes: RequestInit = {}
-): Promise<T> {
-  const token = localStorage.getItem("token")
+let refreshEmAndamento: Promise<string> | null = null
 
-  const resp = await fetch(`${API_URL}${caminho}`, {
+function ehRotaDeAutenticacao(caminho: string) {
+  return (
+    caminho.startsWith("/auth/login") ||
+    caminho.startsWith("/auth/register") ||
+    caminho.startsWith("/auth/refresh") ||
+    caminho.startsWith("/auth/forgot-password") ||
+    caminho.startsWith("/auth/reset-password")
+  )
+}
+
+async function renovarSessao() {
+  const refreshToken = lerRefreshToken()
+  if (!refreshToken) {
+    throw new Error("Sessão expirada")
+  }
+
+  const resp = await fetch(`${API_URL}/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
+  })
+
+  const corpo = await resp.json().catch(() => null)
+  if (!resp.ok || !corpo?.token || !corpo?.refreshToken) {
+    throw new Error(corpo?.error ?? "Sessão expirada")
+  }
+
+  salvarSessao({ token: corpo.token, refreshToken: corpo.refreshToken })
+  return corpo.token as string
+}
+
+function obterNovoAccessToken() {
+  if (!refreshEmAndamento) {
+    refreshEmAndamento = renovarSessao().finally(() => {
+      refreshEmAndamento = null
+    })
+  }
+  return refreshEmAndamento
+}
+
+async function requisitar(caminho: string, opcoes: RequestInit, token: string | null) {
+  return fetch(`${API_URL}${caminho}`, {
     ...opcoes,
     headers: {
       "Content-Type": "application/json",
@@ -18,11 +55,34 @@ export async function api<T = any>(
       ...opcoes.headers,
     },
   })
+}
 
-  const corpo = await resp.json().catch(() => null)
-  if (resp.status === 401) {
+export async function api<T = any>(
+  caminho: string,
+  opcoes: RequestInit = {}
+): Promise<T> {
+  const token = localStorage.getItem("token")
+  let resp = await requisitar(caminho, opcoes, token)
+  let corpo = await resp.json().catch(() => null)
+
+  if (resp.status === 401 && !ehRotaDeAutenticacao(caminho)) {
+    try {
+      const novoToken = await obterNovoAccessToken()
+      resp = await requisitar(caminho, opcoes, novoToken)
+      corpo = await resp.json().catch(() => null)
+    } catch {
+      logout()
+      throw new Error("Sessão expirada")
+    }
+
+    if (resp.status === 401) {
+      logout()
+      throw new Error("Sessão expirada")
+    }
+  } else if (resp.status === 401) {
     logout()
   }
+
   if (!resp.ok) throw new Error(corpo?.error ?? "Erro na requisição")
   return corpo as T
 }

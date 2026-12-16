@@ -184,7 +184,29 @@ export async function loginService(
 
   return {
     token: authData.session.access_token,
+    refreshToken: authData.session.refresh_token,
     expiresAt: authData.session.expires_at,
     user: userSeguro,
+  };
+}
+
+export async function refreshSessionService(refreshToken: string) {
+  if (!refreshToken) {
+    throw new Error("Sessão expirada");
+  }
+
+  const authClient = createSupabaseAuthClient();
+  const { data, error } = await authClient.auth.refreshSession({
+    refresh_token: refreshToken,
+  });
+
+  if (error || !data.session) {
+    throw new Error("Sessão expirada");
+  }
+
+  return {
+    token: data.session.access_token,
+    refreshToken: data.session.refresh_token,
+    expiresAt: data.session.expires_at,
   };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Menu from "../components/Menu";
 import { useUser } from "../context/UserContext";
-import { logout } from "../lib/auth";
+import { logout, salvarSessao } from "../lib/auth";
 import {
   getProfile,
   updateProfile,
@@ -175,9 +175,12 @@ export default function Settings() {
 
     try {
       const resultado = await changePassword(senhaAtual, novaSenha);
-      // O Supabase revoga o token antigo ao trocar a senha; guardamos o novo
-      // para a sessão continuar ativa sem exigir um novo login.
-      localStorage.setItem("token", resultado.token);
+      // O Supabase revoga o token antigo ao trocar a senha; guardamos a nova
+      // sessão (access + refresh) para continuar ativa sem exigir novo login.
+      salvarSessao({
+        token: resultado.token,
+        refreshToken: resultado.refreshToken,
+      });
       setSenhaAtual("");
       setNovaSenha("");
       setConfirmarSenha("");

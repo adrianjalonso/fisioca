@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/api";
+import { salvarSessao } from "../lib/auth";
 
 type LoginProps = {
   setTitulo: React.Dispatch<React.SetStateAction<string>>;
@@ -54,7 +55,7 @@ export default function Login({
     }
 
     const data = result.user;
-    localStorage.setItem("token", result.token);
+    salvarSessao({ token: result.token, refreshToken: result.refreshToken });
 
     setTitulo(data.titulo ?? "");
     localStorage.setItem("titulo", data.titulo ?? "");

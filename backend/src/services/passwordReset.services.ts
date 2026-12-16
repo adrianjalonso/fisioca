@@ -249,6 +249,7 @@ export async function changePasswordService(
   return {
     message: "Senha alterada com sucesso",
     token: novaSessao.session.access_token,
+    refreshToken: novaSessao.session.refresh_token,
     expiresAt: novaSessao.session.expires_at,
   };
 }

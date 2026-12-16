@@ -2,6 +2,7 @@ import { Response, Request } from "express"
 import {
   registerService,
   loginService,
+  refreshSessionService,
   buscarPerfilService,
   atualizarPerfilService,
 } from "../services/auth.services.js"
@@ -25,6 +26,16 @@ export async function login(req: Request, res: Response) {
   try {
     const { email, password } = req.body
     const result = await loginService(email, password)
+    res.json(result)
+  } catch (e: any) {
+    res.status(401).json({ error: e.message })
+  }
+}
+
+export async function refresh(req: Request, res: Response) {
+  try {
+    const { refreshToken } = req.body
+    const result = await refreshSessionService(refreshToken)
     res.json(result)
   } catch (e: any) {
     res.status(401).json({ error: e.message })
