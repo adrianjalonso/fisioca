@@ -95,25 +95,44 @@ export async function buscarPerfilService(userId: number) {
 
 export async function atualizarPerfilService(
   userId: number,
+  authId: string,
   dados: { nome: string; titulo: string; email: string; crefito: string }
 ) {
   const nome = String(dados.nome ?? "").trim()
-  const email = String(dados.email ?? "").trim()
+  const emailNormalizado = String(dados.email ?? "").trim().toLowerCase()
   const titulo = String(dados.titulo ?? "").trim()
   const crefito = String(dados.crefito ?? "").trim()
 
-  if (!nome || !email) {
+  if (!nome || !emailNormalizado) {
     throw new Error("Nome e e-mail são obrigatórios")
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
     throw new Error("E-mail inválido")
+  }
+
+  if (!authId) {
+    throw new Error("Usuário não autenticado")
+  }
+
+  const { data: usuarioAtual, error: erroUsuarioAtual } = await supabase
+    .from("users")
+    .select("user_id, user_email, auth_id")
+    .eq("user_id", userId)
+    .maybeSingle()
+
+  if (erroUsuarioAtual) {
+    throw new Error(erroUsuarioAtual.message)
+  }
+
+  if (!usuarioAtual || usuarioAtual.auth_id !== authId) {
+    throw new Error("Usuário não encontrado")
   }
 
   const { data: existente, error: erroBusca } = await supabase
     .from("users")
     .select("user_id")
-    .eq("user_email", email)
+    .eq("user_email", emailNormalizado)
     .neq("user_id", userId)
     .maybeSingle()
 
@@ -125,11 +144,64 @@ export async function atualizarPerfilService(
     throw new Error("Este e-mail já está em uso")
   }
 
+  const emailAtualNormalizado = String(usuarioAtual.user_email ?? "")
+    .trim()
+    .toLowerCase()
+  const emailMudou = emailNormalizado !== emailAtualNormalizado
+
+  if (emailMudou) {
+    const { data: authUser, error: authUserError } =
+      await supabase.auth.admin.getUserById(authId)
+
+    if (authUserError || !authUser.user) {
+      throw new Error("Usuário do Auth não encontrado")
+    }
+
+    const emailAnteriorAuth = authUser.user.email ?? usuarioAtual.user_email
+
+    const { error: authUpdateError } =
+      await supabase.auth.admin.updateUserById(authId, {
+        email: emailNormalizado,
+        email_confirm: true,
+      })
+
+    if (authUpdateError) {
+      if (authUpdateError.message?.toLowerCase().includes("already")) {
+        throw new Error("Este e-mail já está em uso")
+      }
+      throw new Error(authUpdateError.message)
+    }
+
+    const { data, error } = await supabase
+      .from("users")
+      .update({
+        user_nome: nome,
+        user_email: emailNormalizado,
+        titulo: titulo,
+        crefito: crefito,
+      })
+      .eq("user_id", userId)
+      .select()
+      .single()
+
+    if (error) {
+      // rollback: restaura o e-mail anterior no Auth para não divergir
+      await supabase.auth.admin.updateUserById(authId, {
+        email: emailAnteriorAuth,
+        email_confirm: true,
+      })
+      throw new Error(error.message)
+    }
+
+    const { senha, ...userSeguro } = data
+    return userSeguro
+  }
+
   const { data, error } = await supabase
     .from("users")
     .update({
       user_nome: nome,
-      user_email: email,
+      user_email: emailNormalizado,
       titulo: titulo,
       crefito: crefito,
     })

@@ -55,8 +55,9 @@ export async function getProfile(req: Request, res: Response) {
 export async function updateProfile(req: Request, res: Response) {
   try {
     const userId = (req as any).userId
+    const authId = (req as any).authId
     const { nome, titulo, email, crefito } = req.body
-    const result = await atualizarPerfilService(userId, {
+    const result = await atualizarPerfilService(userId, authId, {
       nome,
       titulo,
       email,
