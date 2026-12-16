@@ -4,7 +4,7 @@ import { createSupabaseAuthClient, supabase } from "../database/supabase.js";
 import { mailer } from "../config/mailer.js";
 
 const RESET_TOKEN_TTL_MINUTES = 30;
-const SENHA_MIN_LENGTH = 8;
+export const SENHA_MIN_LENGTH = 8;
 
 const MENSAGEM_GENERICA =
   "Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.";

@@ -2,6 +2,7 @@ import { createSupabaseAuthClient } from "../database/supabase.js";
 import { supabase } from "../database/supabase.js";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
+import { SENHA_MIN_LENGTH } from "./passwordReset.services.js"
 
 export async function registerService(
   nome: string,
@@ -13,6 +14,10 @@ export async function registerService(
 ) {
   if (!nome || !email || !password) {
     throw new Error("Todos os campos são obrigatorios")
+  }
+
+  if (String(password).length < SENHA_MIN_LENGTH) {
+    throw new Error(`A senha deve ter pelo menos ${SENHA_MIN_LENGTH} caracteres`)
   }
 
   const versaoTermos = String(termosVersao ?? "").trim()

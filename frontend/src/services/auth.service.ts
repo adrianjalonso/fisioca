@@ -33,7 +33,7 @@ export async function register(userData:{
   const data = await response.json()
 
   if(!response.ok){
-    throw new Error(data.message);
+    throw new Error(data.error ?? data.message ?? "Erro ao criar conta");
   }
 
   return data;

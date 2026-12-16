@@ -4,6 +4,8 @@ import { register } from "../services/auth.service.ts";
 import DocumentoLegalModal from "../components/DocumentoLegalModal";
 import { VERSAO_DOCUMENTOS, type DocumentoId } from "../legal/documentosLegais";
 
+const SENHA_MIN_LENGTH = 8;
+
 export default function Cadastro() {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -24,7 +26,13 @@ export default function Cadastro() {
     if (salvando) return;
 
     setErro("");
+    setErroSenha("");
     setSucesso(false);
+
+    if (password.length < SENHA_MIN_LENGTH) {
+      setErroSenha(`A senha deve ter pelo menos ${SENHA_MIN_LENGTH} caracteres`);
+      return;
+    }
 
     if (password !== passwordConfirm) {
       setErroSenha("As senhas não coincidem");
@@ -58,7 +66,9 @@ export default function Cadastro() {
     } catch (error) {
       console.error(error);
       setErro(
-        "Não foi possível criar a conta. Verifique os dados e tente novamente.",
+        error instanceof Error && error.message
+          ? error.message
+          : "Não foi possível criar a conta. Verifique os dados e tente novamente.",
       );
     } finally {
       setSalvando(false);
@@ -216,9 +226,10 @@ export default function Cadastro() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
+                        minLength={SENHA_MIN_LENGTH}
                         autoComplete="new-password"
                         className={`${campo} pr-11`}
-                        placeholder="••••••••"
+                        placeholder="Mínimo 8 caracteres"
                         type={view ? "text" : "password"}
                       />
                       <button
@@ -253,6 +264,7 @@ export default function Cadastro() {
                           }
                         }}
                         required
+                        minLength={SENHA_MIN_LENGTH}
                         autoComplete="new-password"
                         aria-invalid={erroSenha !== ""}
                         className={`${campo} pr-11 ${
@@ -260,7 +272,7 @@ export default function Cadastro() {
                             ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                             : ""
                         }`}
-                        placeholder="••••••••"
+                        placeholder="Mínimo 8 caracteres"
                         type={viewConfirm ? "text" : "password"}
                       />
                       <button
