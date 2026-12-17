@@ -3,7 +3,7 @@ import { Skeleton } from "../components/Skeleton";
 import { useEffect, useMemo, useState } from "react";
 import { api, agoraLocal } from "../lib/api";
 import { useNavigate } from "react-router-dom";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 
 
 interface Pendencia {

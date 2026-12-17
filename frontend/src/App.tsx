@@ -6,7 +6,8 @@ import Pacientes from "./pages/Pacientes";
 import Registro from "./pages/Registro";
 import FichaPaciente from "./pages/FichaPaciente";
 import Cadastro from "./pages/Cadastro";
-import { UserProvider, type DadosUsuario } from "./context/UserContext";
+import { UserProvider } from "./context/UserContext";
+import type { DadosUsuario } from "./context/user-context";
 import Agenda from "./pages/Agenda";
 import Settings from "./pages/Settings";
 import Evolucoes from "./pages/Evolucoes";
@@ -86,7 +87,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/pacientes" element={<Pacientes />} />
-          <Route path="/registro" element={<Registro IdUser={IdUser} />} />
+          <Route path="/registro" element={<Registro />} />
           <Route path="/pacientes/:id" element={<FichaPaciente />} />
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/settings" element={<Settings />} />

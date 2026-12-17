@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Menu from "../components/Menu";
 import { Skeleton } from "../components/Skeleton";
 import { api } from "../lib/api";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 
 interface PacienteFicha {
   id: number;

@@ -6,7 +6,7 @@ import ModalAcoesAgendamento, {
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useEffect, useState } from "react";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 import {
   dataAPartirDeChave,
   formatarChaveDia,

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Menu from "../components/Menu";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 import { logout, salvarSessao } from "../lib/auth";
 import {
   getProfile,

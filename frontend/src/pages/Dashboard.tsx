@@ -3,7 +3,7 @@ import { Skeleton } from "../components/Skeleton";
 import {api} from "../lib/api";
 import { useEffect, useState, useRef } from "react";
 import type { Agendamento } from "../types/types";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 import { primeiroNome } from "../lib/nome";
 import {
   chaveDiaDoAgendamento,
@@ -74,25 +74,6 @@ export default function Dashboard() {
   const diaSemanaCapitalizado =
     diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1);
 
-  // Inicio da semana
-  const inicioSemana = new Date(hoje);
-  const primerDia = inicioSemana.getDay();
-  const diferenca = primerDia === 0 ? 6 : primerDia - 1;
-  inicioSemana.setDate(inicioSemana.getDate() - diferenca);
-  inicioSemana.setHours(0, 0, 0, 0);
-
-  // Fim da semana
-  const fimSemana = new Date(inicioSemana);
-  fimSemana.setDate(fimSemana.getDate() + 6);
-  fimSemana.setHours(23, 59, 59, 999);
-
-  // Semana passada
-  const inicioSemanaPassada = new Date(inicioSemana);
-  inicioSemanaPassada.setDate(inicioSemanaPassada.getDate() - 7);
-
-  const fimSemanaPassada = new Date(fimSemana);
-  fimSemanaPassada.setDate(fimSemanaPassada.getDate() - 7);
-
   let saudacao;
   if (hora < 12) {
     saudacao = "Bom dia";
@@ -120,8 +101,29 @@ export default function Dashboard() {
   async function carregarDados() {
     setCarregandoResumo(true);
     try {
+      const agoraRef = new Date();
+
+      // Inicio da semana
+      const inicioSemana = new Date(agoraRef);
+      const primerDia = inicioSemana.getDay();
+      const diferenca = primerDia === 0 ? 6 : primerDia - 1;
+      inicioSemana.setDate(inicioSemana.getDate() - diferenca);
+      inicioSemana.setHours(0, 0, 0, 0);
+
+      // Fim da semana
+      const fimSemana = new Date(inicioSemana);
+      fimSemana.setDate(fimSemana.getDate() + 6);
+      fimSemana.setHours(23, 59, 59, 999);
+
+      // Semana passada
+      const inicioSemanaPassada = new Date(inicioSemana);
+      inicioSemanaPassada.setDate(inicioSemanaPassada.getDate() - 7);
+
+      const fimSemanaPassada = new Date(fimSemana);
+      fimSemanaPassada.setDate(fimSemanaPassada.getDate() - 7);
+
       const params = new URLSearchParams({
-        agora: localNaive(new Date()),
+        agora: localNaive(agoraRef),
         iniSem: inicioSemana.toISOString(),
         fimSem: fimSemana.toISOString(),
         iniSemPass: inicioSemanaPassada.toISOString(),

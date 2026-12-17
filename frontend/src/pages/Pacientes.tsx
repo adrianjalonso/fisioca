@@ -3,7 +3,7 @@ import Menu from "../components/Menu";
 import { Skeleton } from "../components/Skeleton";
 import { api } from "../lib/api";
 import { useEffect, useState, useRef } from "react";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 import { createPortal } from "react-dom";
 
 interface EvolucaoPaciente {

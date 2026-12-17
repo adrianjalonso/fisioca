@@ -51,8 +51,7 @@ function hojeParaInput() {
 
 type Feedback = { tipo: "sucesso" | "erro"; mensagem: string } | null;
 
-// IdUser pode vir por prop (como era antes) ou do contexto do usuário
-export default function Registro(_props: { IdUser?: number }) {
+export default function Registro() {
 
   const navigate = useNavigate();
 

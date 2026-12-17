@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 import { primeiroNome } from "../lib/nome";
 import { logout } from "../lib/auth";
 

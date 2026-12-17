@@ -57,7 +57,7 @@ async function requisitar(caminho: string, opcoes: RequestInit, token: string | 
   })
 }
 
-export async function api<T = any>(
+export async function api<T = unknown>(
   caminho: string,
   opcoes: RequestInit = {}
 ): Promise<T> {

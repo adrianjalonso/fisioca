@@ -26,7 +26,10 @@ export default function DocumentoLegalModal({
   const fecharRef = useRef<HTMLButtonElement>(null);
   const corpoRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   // Ao abrir: trava a rolagem da página, foca no botão de fechar,
   // fecha com Esc e devolve o foco ao elemento que abriu o modal.

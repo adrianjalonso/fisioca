@@ -2,7 +2,7 @@ import Menu from "../components/Menu";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useEffect, useState } from "react";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 import {
   dataDeHojeParaInput,
   duracaoEmMinutos,

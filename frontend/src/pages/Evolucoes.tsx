@@ -3,7 +3,7 @@ import Menu from "../components/Menu";
 import { Skeleton } from "../components/Skeleton";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 
 interface Paciente {
   id: string;

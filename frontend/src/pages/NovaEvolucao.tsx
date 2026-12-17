@@ -2,7 +2,7 @@ import Menu from "../components/Menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, agoraLocal } from "../lib/api";
 import { useEffect, useState } from "react";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../context/useUser";
 
 interface ListaPacientes {
   nome_paciente: string;
@@ -40,28 +40,35 @@ export default function NovaEvolucao() {
   // Carrega os atendimentos já realizados do paciente que ainda não têm evolução
   useEffect(() => {
     if (!idPaciente) {
-      setListaAgendamentos([]);
       return;
     }
 
+    let ativo = true;
+
     async function carregarAgendamentos() {
-  setCarregandoAgendamentos(true);
+      setCarregandoAgendamentos(true);
 
-  try {
-    const data = await api<AgendamentoDoPaciente[]>(
-      `/agendamentos/sem-evolucao?paciente_id=${idPaciente}&agora=${encodeURIComponent(agoraLocal())}`,
-    );
-    setListaAgendamentos(data);
-  } catch (e) {
-    console.error("Erro ao carregar atendimentos:", e);
-    setListaAgendamentos([]);
-  }
+      try {
+        const data = await api<AgendamentoDoPaciente[]>(
+          `/agendamentos/sem-evolucao?paciente_id=${idPaciente}&agora=${encodeURIComponent(agoraLocal())}`,
+        );
+        if (ativo) setListaAgendamentos(data);
+      } catch (e) {
+        console.error("Erro ao carregar atendimentos:", e);
+        if (ativo) setListaAgendamentos([]);
+      }
 
-  setCarregandoAgendamentos(false);
-}
+      if (ativo) setCarregandoAgendamentos(false);
+    }
 
     carregarAgendamentos();
+
+    return () => {
+      ativo = false;
+    };
   }, [idPaciente]);
+
+  const agendamentosDisponiveis = idPaciente ? listaAgendamentos : [];
 
   useEffect(() => {
     async function carregarPacientes() {
@@ -218,6 +225,7 @@ setSalvando(false);
                       onChange={(e) => {
                         const idSelecionado = Number(e.target.value);
                         setIdPaciente(idSelecionado);
+                        setListaAgendamentos([]);
                         setIdAgendamento(0);
                         setFeedback(null);
                       }}
@@ -255,7 +263,7 @@ setSalvando(false);
                     <select
                       id="atendimento"
                       value={idAgendamento === 0 ? "" : String(idAgendamento)}
-                      disabled={!idPaciente || listaAgendamentos.length === 0}
+                      disabled={!idPaciente || agendamentosDisponiveis.length === 0}
                       onChange={(e) => {
                         setIdAgendamento(Number(e.target.value));
                         setFeedback(null);
@@ -267,11 +275,11 @@ setSalvando(false);
                           ? "Selecione um paciente primeiro"
                           : carregandoAgendamentos
                             ? "Carregando atendimentos..."
-                            : listaAgendamentos.length === 0
+                            : agendamentosDisponiveis.length === 0
                               ? "Nenhum atendimento sem evolução"
                               : "Selecione o atendimento..."}
                       </option>
-                      {listaAgendamentos.map((a) => (
+                      {agendamentosDisponiveis.map((a) => (
                         <option key={a.id} value={String(a.id)}>
                           {new Date(a.data_hora).toLocaleString("pt-BR", {
                             day: "2-digit",
@@ -292,7 +300,7 @@ setSalvando(false);
 
                   {idPaciente !== 0 &&
                     !carregandoAgendamentos &&
-                    listaAgendamentos.length === 0 && (
+                    agendamentosDisponiveis.length === 0 && (
                       <p className="text-xs text-gray-500">
                         Este paciente não tem atendimentos passados sem
                         evolução.{" "}
