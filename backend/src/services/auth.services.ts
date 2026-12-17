@@ -1,7 +1,5 @@
 import { createSupabaseAuthClient } from "../database/supabase.js";
 import { supabase } from "../database/supabase.js";
-import bcrypt from "bcrypt"
-import jwt from "jsonwebtoken"
 import { SENHA_MIN_LENGTH } from "./passwordReset.services.js"
 
 export async function registerService(
@@ -41,9 +39,7 @@ export async function registerService(
     throw new Error("Usuário ja cadastrado!")
   }
 
-  const passwordHash = await bcrypt.hash(password, 10)
-
-  // 1. Criar o usuário no Supabase Auth (a senha precisa vir em texto puro aqui)
+  // 1. Criar o usuário no Supabase Auth (a senha é gerenciada pelo Auth)
   const { data: authData, error: authError } = await supabase.auth.admin.createUser({
     email: emailNormalizado,
     password,
@@ -66,14 +62,13 @@ export async function registerService(
     .insert({
       user_nome: nome,
       user_email: emailNormalizado,
-      senha: passwordHash,
       titulo: titulo,
       crefito: crefito,
       auth_id: authId,
       termos_versao: versaoTermos,
       termos_aceitos_em: new Date().toISOString(),
     })
-    .select()
+    .select("user_id, user_nome, user_email, titulo, crefito, auth_id, termos_versao, termos_aceitos_em")
     .single()
 
   if (insertError) {
@@ -82,15 +77,13 @@ export async function registerService(
     throw new Error(insertError.message)
   }
 
-  // não devolve o hash da senha
-  const { senha, ...userSeguro } = newUser
-  return userSeguro
+  return newUser
 }
 
 export async function buscarPerfilService(userId: number) {
   const { data, error } = await supabase
     .from("users")
-    .select("*")
+    .select("user_id, user_nome, user_email, titulo, crefito")
     .eq("user_id", userId)
     .maybeSingle()
 
@@ -102,8 +95,7 @@ export async function buscarPerfilService(userId: number) {
     throw new Error("Usuário não encontrado")
   }
 
-  const { senha, ...userSeguro } = data
-  return userSeguro
+  return data
 }
 
 export async function atualizarPerfilService(
@@ -194,7 +186,7 @@ export async function atualizarPerfilService(
         crefito: crefito,
       })
       .eq("user_id", userId)
-      .select()
+      .select("user_id, user_nome, user_email, titulo, crefito")
       .single()
 
     if (error) {
@@ -206,8 +198,7 @@ export async function atualizarPerfilService(
       throw new Error(error.message)
     }
 
-    const { senha, ...userSeguro } = data
-    return userSeguro
+    return data
   }
 
   const { data, error } = await supabase
@@ -219,15 +210,14 @@ export async function atualizarPerfilService(
       crefito: crefito,
     })
     .eq("user_id", userId)
-    .select()
+    .select("user_id, user_nome, user_email, titulo, crefito")
     .single()
 
   if (error) {
     throw new Error(error.message)
   }
 
-  const { senha, ...userSeguro } = data
-  return userSeguro
+  return data
 }
 
 export async function loginService(

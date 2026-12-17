@@ -1,5 +1,4 @@
 import { createHash, randomBytes } from "node:crypto";
-import bcrypt from "bcrypt";
 import { createSupabaseAuthClient, supabase } from "../database/supabase.js";
 import { mailer } from "../config/mailer.js";
 
@@ -144,7 +143,7 @@ export async function resetPasswordService(token: string, novaSenha: string) {
     throw new Error("Não foi possível redefinir a senha deste usuário");
   }
 
-  // A senha de login realmente usada vive no Supabase Auth.
+  // A senha de login é gerenciada pelo Supabase Auth.
   const { error: authError } = await supabase.auth.admin.updateUserById(
     user.auth_id,
     { password: senha }
@@ -152,17 +151,6 @@ export async function resetPasswordService(token: string, novaSenha: string) {
 
   if (authError) {
     throw new Error(authError.message);
-  }
-
-  // Mantém a coluna do perfil coerente com o Auth.
-  const senhaHash = await bcrypt.hash(senha, 10);
-  const { error: updateError } = await supabase
-    .from("users")
-    .update({ senha: senhaHash })
-    .eq("user_id", user.user_id);
-
-  if (updateError) {
-    throw new Error(updateError.message);
   }
 
   const { error: usedError } = await supabase
@@ -220,16 +208,6 @@ export async function changePasswordService(
 
   if (authError) {
     throw new Error(authError.message);
-  }
-
-  const senhaHash = await bcrypt.hash(senha, 10);
-  const { error: updateError } = await supabase
-    .from("users")
-    .update({ senha: senhaHash })
-    .eq("user_id", userId);
-
-  if (updateError) {
-    throw new Error(updateError.message);
   }
 
   // O Supabase revoga o JWT antigo quando a senha muda. Geramos um novo
