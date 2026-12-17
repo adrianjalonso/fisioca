@@ -18,8 +18,12 @@ export default function EsqueciSenha() {
     try {
       await requestForgotPassword(email.trim());
       setEnviado(true);
-    } catch {
-      setErro("Não foi possível enviar o e-mail. Tente novamente.");
+    } catch (e) {
+      setErro(
+        e instanceof Error && e.message
+          ? e.message
+          : "Não foi possível enviar o e-mail. Tente novamente."
+      );
     } finally {
       setEnviando(false);
     }

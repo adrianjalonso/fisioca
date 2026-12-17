@@ -50,7 +50,11 @@ export default function Login({
     const result = await resp.json();
 
     if (!resp.ok) {
-      setErro("E-mail ou senha inválidos.");
+      const mensagem =
+        typeof result?.error === "string" && result.error
+          ? result.error
+          : "E-mail ou senha inválidos.";
+      setErro(resp.status === 429 ? mensagem : "E-mail ou senha inválidos.");
       return;
     }
 
