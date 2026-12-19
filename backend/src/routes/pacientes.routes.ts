@@ -1,9 +1,10 @@
 import { Router } from "express"
 import { supabase } from "../database/supabase.js"
 import { autenticar } from "../middlewares/auth.middleware.js"
+import { exigirAssinaturaParaEscrita } from "../middlewares/assinatura.middleware.js"
 
 const router = Router()
-router.use(autenticar)
+router.use(autenticar, exigirAssinaturaParaEscrita)
 
 function idValido(v: string) {
   const n = Number(v)

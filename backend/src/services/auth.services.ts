@@ -77,6 +77,19 @@ export async function registerService(
     throw new Error(insertError.message)
   }
 
+  // 3. Teste grátis de 15 dias, sem passar pelo Stripe.
+  // O default de assinaturas.trial_ends_at já é now() + 15 dias.
+  const { error: assinaturaError } = await supabase
+    .from("assinaturas")
+    .insert({ user_id: newUser.user_id })
+
+  if (assinaturaError) {
+    // rollback: sem assinatura o perfil não serve; remove perfil e Auth
+    await supabase.from("users").delete().eq("user_id", newUser.user_id)
+    await supabase.auth.admin.deleteUser(authId)
+    throw new Error(assinaturaError.message)
+  }
+
   return newUser
 }
 
@@ -95,7 +108,36 @@ export async function buscarPerfilService(userId: number) {
     throw new Error("Usuário não encontrado")
   }
 
-  return data
+  const { data: assinatura, error: erroAssinatura } = await supabase
+    .from("assinaturas")
+    .select("status, trial_ends_at, current_period_end, isento_pagamento")
+    .eq("user_id", userId)
+    .maybeSingle()
+
+  if (erroAssinatura) {
+    throw new Error(erroAssinatura.message)
+  }
+
+  const umDiaEmMs = 24 * 60 * 60 * 1000
+  const diasRestantesTeste =
+    assinatura?.status === "trial" && assinatura.trial_ends_at
+      ? Math.max(
+          0,
+          Math.ceil(
+            (new Date(assinatura.trial_ends_at).getTime() - Date.now()) /
+              umDiaEmMs
+          )
+        )
+      : 0
+
+  return {
+    ...data,
+    status_assinatura: assinatura?.status ?? "trial",
+    trial_ends_at: assinatura?.trial_ends_at ?? null,
+    dias_restantes_teste: diasRestantesTeste,
+    current_period_end: assinatura?.current_period_end ?? null,
+    isento_pagamento: assinatura?.isento_pagamento ?? false,
+  }
 }
 
 export async function atualizarPerfilService(

@@ -1,13 +1,14 @@
 import { Response, Router } from "express"
 import { supabase } from "../database/supabase.js"
 import { autenticar } from "../middlewares/auth.middleware.js"
+import { exigirAssinaturaParaEscrita } from "../middlewares/assinatura.middleware.js"
 import {
   ParametrosVerificacaoConflito,
   verificarConflitoAgendamento,
 } from "../services/agendamentos.services.js"
 
 const router = Router()
-router.use(autenticar)
+router.use(autenticar, exigirAssinaturaParaEscrita)
 
 const TIPOS = ["Atendimento", "Avaliação"]
 const STATUS_AGENDADO = "Agendado"

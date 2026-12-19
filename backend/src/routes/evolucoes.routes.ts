@@ -1,9 +1,10 @@
 import { Router } from "express"
 import { supabase } from "../database/supabase.js"
 import { autenticar } from "../middlewares/auth.middleware.js"
+import { exigirAssinaturaParaEscrita } from "../middlewares/assinatura.middleware.js"
 
 const router = Router()
-router.use(autenticar)
+router.use(autenticar, exigirAssinaturaParaEscrita)
 
 router.post("/", async (req, res) => {
   const userId = (req as any).userId
