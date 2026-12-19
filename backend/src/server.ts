@@ -5,6 +5,8 @@ import pacientesRouter from "./routes/pacientes.routes.js";
 import agendamentosRouter from "./routes/agendamentos.routes.js";
 import dashboardRouter from "./routes/dashboard.routes.js";
 import evolucoesRouter from "./routes/evolucoes.routes.js"
+import assinaturaRouter from "./routes/assinatura.routes.js"
+import stripeWebhookRouter from "./routes/stripe-webhook.routes.js"
 
 const app = express();
 
@@ -14,12 +16,18 @@ app.use(cors({
   origin: ["https://fisioca.vercel.app", "http://localhost:5173"],
   credentials: true,
 }));
+
+// Webhook do Stripe: precisa do body cru (Buffer) para validar a assinatura.
+// Deve vir ANTES do express.json(), que consumiria o body.
+app.use("/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhookRouter);
+
 app.use(express.json())
 
 app.use("/pacientes", pacientesRouter)
 app.use("/agendamentos", agendamentosRouter)
 app.use("/dashboard", dashboardRouter)
 app.use("/evolucoes", evolucoesRouter)
+app.use("/assinatura", assinaturaRouter)
 
 app.get("/", (req,res)=>{
   res.send("API do Fisioca funcionando!")
