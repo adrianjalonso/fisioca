@@ -1,8 +1,10 @@
 import Menu from "../components/Menu";
+import ModalConflitoAgendamento from "../components/ModalConflitoAgendamento";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import { useEffect, useState } from "react";
 import { useUser } from "../context/useUser";
+import type { ConflitoAgendamento } from "../lib/agendamentos";
 import {
   dataDeHojeParaInput,
   duracaoEmMinutos,
@@ -46,6 +48,7 @@ export default function NovoAgendamento() {
   const [observacao, setObservacao] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const [conflitos, setConflitos] = useState<ConflitoAgendamento[]>([]);
   const [carregandoAgendamento, setCarregandoAgendamento] =
     useState(editando);
   const [horaTocada, setHoraTocada] = useState(false);
@@ -121,60 +124,73 @@ export default function NovoAgendamento() {
   carregarAgendamento();
 }, [IdUser, idAgendamento]);
 
-  async function salvarAgendamento(e: React.FormEvent<HTMLFormElement>) {
-  e.preventDefault();
-  setErro("");
+  async function enviarAgendamento(forcar: boolean) {
+    setErro("");
+    setConflitos([]);
+    setSalvando(true);
 
-  if (!pacienteId || !data || !hora || !horaFim || !tipo) {
-    setErro("Preencha todos os campos obrigatórios.");
-    return;
-  }
+    const corpo = JSON.stringify({
+      paciente_id: Number(pacienteId),
+      data_hora: `${data}T${hora}:00`,
+      data_fim: `${data}T${horaFim}:00`,
+      tipo,
+      observacao: observacao.trim(),
+      ...(forcar ? { forcar: true } : {}),
+    });
 
-  setHoraTocada(true);
-  setHoraFimTocada(true);
-  if (!horaValida || !horaFimValida) {
-    setErro(MENSAGEM_HORA_INVALIDA);
-    return;
-  }
-  if (!periodoValido) {
-    setErro(MENSAGEM_TERMINO_INVALIDO);
-    return;
-  }
-
-  setSalvando(true);
-
-  const corpo = JSON.stringify({
-    paciente_id: Number(pacienteId),
-    data_hora: `${data}T${hora}:00`,
-    data_fim: `${data}T${horaFim}:00`,
-    tipo,
-    observacao: observacao.trim(),
-  });
-
-  try {
-    if (editando) {
-      await api(`/agendamentos/${idAgendamento}`, {
-        method: "PATCH",
-        body: corpo,
-      });
-    } else {
-      await api("/agendamentos", {
-        method: "POST",
-        body: corpo,
-      });
+    try {
+      if (editando) {
+        await api(`/agendamentos/${idAgendamento}`, {
+          method: "PATCH",
+          body: corpo,
+        });
+      } else {
+        await api("/agendamentos", {
+          method: "POST",
+          body: corpo,
+        });
+      }
+      navigate(`/agenda?data=${data}`);
+    } catch (e) {
+      console.error("Erro ao salvar agendamento aqui :", e);
+      if (e instanceof ApiError && e.status === 409) {
+        const resposta = e.corpo as { conflitos?: ConflitoAgendamento[] } | null;
+        setConflitos(resposta?.conflitos ?? []);
+        return;
+      }
+      setErro(
+        editando
+          ? "Não foi possível salvar as alterações. Verifique os dados e tente novamente."
+          : "Não foi possível salvar. Verifique os dados e tente novamente.",
+      );
+    } finally {
+      setSalvando(false);
     }
-    navigate(`/agenda?data=${data}`);
-  } catch (e) {
-    console.error("Erro ao salvar agendamento aqui :", e);
-    setErro(
-      editando
-        ? "Não foi possível salvar as alterações. Verifique os dados e tente novamente."
-        : "Não foi possível salvar. Verifique os dados e tente novamente.",
-    );
-  } finally {
-    setSalvando(false);
   }
-}
+
+  async function salvarAgendamento(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErro("");
+    setConflitos([]);
+
+    if (!pacienteId || !data || !hora || !horaFim || !tipo) {
+      setErro("Preencha todos os campos obrigatórios.");
+      return;
+    }
+
+    setHoraTocada(true);
+    setHoraFimTocada(true);
+    if (!horaValida || !horaFimValida) {
+      setErro(MENSAGEM_HORA_INVALIDA);
+      return;
+    }
+    if (!periodoValido) {
+      setErro(MENSAGEM_TERMINO_INVALIDO);
+      return;
+    }
+
+    await enviarAgendamento(false);
+  }
 
   function mudarHoraInicio(valor: string) {
     const formatada = formatarHoraDigitada(valor);
@@ -542,6 +558,13 @@ export default function NovoAgendamento() {
           </div>
         </div>
       </main>
+
+      <ModalConflitoAgendamento
+        conflitos={conflitos}
+        processando={salvando}
+        onEscolherOutroHorario={() => setConflitos([])}
+        onAgendarMesmoAssim={() => enviarAgendamento(true)}
+      />
     </div>
   );
 }

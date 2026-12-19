@@ -46,6 +46,20 @@ function obterNovoAccessToken() {
   return refreshEmAndamento
 }
 
+// Mantém status e corpo da resposta para quem precisa tratar 409 (conflito de horário).
+export class ApiError extends Error {
+  readonly status: number
+  readonly corpo: unknown
+
+  constructor(status: number, corpo: unknown) {
+    const mensagem = (corpo as { error?: unknown } | null)?.error
+    super(typeof mensagem === "string" ? mensagem : "Erro na requisição")
+    this.name = "ApiError"
+    this.status = status
+    this.corpo = corpo
+  }
+}
+
 async function requisitar(caminho: string, opcoes: RequestInit, token: string | null) {
   return fetch(`${API_URL}${caminho}`, {
     ...opcoes,
@@ -83,7 +97,7 @@ export async function api<T = unknown>(
     logout()
   }
 
-  if (!resp.ok) throw new Error(corpo?.error ?? "Erro na requisição")
+  if (!resp.ok) throw new ApiError(resp.status, corpo)
   return corpo as T
 }
 

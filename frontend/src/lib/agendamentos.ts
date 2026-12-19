@@ -35,6 +35,14 @@ export const HORAS_LINHA_DO_TEMPO = Array.from(
 export const STATUS_AGENDADO = "Agendado"
 export const STATUS_CANCELADO = "Cancelado"
 
+// Dados devolvidos pelo backend (409) quando há sobreposição de horários.
+export type ConflitoAgendamento = {
+  id: number
+  paciente: string
+  inicio: string
+  fim: string
+}
+
 function pad(n: number) {
   return String(n).padStart(2, "0")
 }

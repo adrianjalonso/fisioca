@@ -1,6 +1,10 @@
-import { Router } from "express"
+import { Response, Router } from "express"
 import { supabase } from "../database/supabase.js"
 import { autenticar } from "../middlewares/auth.middleware.js"
+import {
+  ParametrosVerificacaoConflito,
+  verificarConflitoAgendamento,
+} from "../services/agendamentos.services.js"
 
 const router = Router()
 router.use(autenticar)
@@ -49,6 +53,32 @@ function pacienteDoUsuario(id: number, userId: number) {
     .eq("id", id)
     .eq("id_user", userId)
     .maybeSingle()
+}
+
+// Retorna true quando a requisição já foi respondida (409 ou erro na consulta).
+async function bloquearSeConflitar(
+  res: Response,
+  forcar: unknown,
+  dados: ParametrosVerificacaoConflito
+) {
+  try {
+    const conflitos = await verificarConflitoAgendamento(dados)
+    if (conflitos.length === 0 || forcar === true) return false
+
+    res.status(409).json({
+      error: "Já existe um agendamento neste horário",
+      conflitos,
+    })
+    return true
+  } catch (e) {
+    res.status(500).json({
+      error:
+        e instanceof Error
+          ? e.message
+          : "Não foi possível verificar conflitos de horário",
+    })
+    return true
+  }
 }
 
 // Agenda: todos os agendamentos dos pacientes do usuário logado
@@ -139,7 +169,7 @@ router.get("/sem-evolucao", async (req, res) => {
 
 router.post("/", async (req, res) => {
   const userId = (req as any).userId
-  const { paciente_id, data_hora, data_fim, tipo, observacao } = req.body
+  const { paciente_id, data_hora, data_fim, tipo, observacao, forcar } = req.body
   const pacienteId = Number(paciente_id)
 
   if (
@@ -158,6 +188,17 @@ router.post("/", async (req, res) => {
 
   if (erroPaciente) return res.status(500).json({ error: erroPaciente.message })
   if (!paciente) return res.status(404).json({ error: "Paciente não encontrado" })
+
+  if (
+    await bloquearSeConflitar(res, forcar, {
+      userId,
+      pacienteId,
+      dataHora: data_hora,
+      dataFim: data_fim,
+    })
+  ) {
+    return
+  }
 
   const { data, error } = await supabase
     .from("agendamentos")
@@ -200,7 +241,7 @@ router.patch("/:id", async (req, res) => {
   if (erroAtual) return res.status(500).json({ error: erroAtual.message })
   if (!atual) return res.status(404).json({ error: "Agendamento não encontrado" })
 
-  const { paciente_id, data_hora, data_fim, tipo, observacao } = req.body
+  const { paciente_id, data_hora, data_fim, tipo, observacao, forcar } = req.body
   const pacienteId = Number(paciente_id)
 
   if (
@@ -218,6 +259,18 @@ router.patch("/:id", async (req, res) => {
   )
   if (erroPaciente) return res.status(500).json({ error: erroPaciente.message })
   if (!paciente) return res.status(404).json({ error: "Paciente não encontrado" })
+
+  if (
+    await bloquearSeConflitar(res, forcar, {
+      userId,
+      pacienteId,
+      dataHora: data_hora,
+      dataFim: data_fim,
+      idIgnorar: id,
+    })
+  ) {
+    return
+  }
 
   const { data, error } = await supabase
     .from("agendamentos")
