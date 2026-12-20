@@ -49,22 +49,7 @@ export default function AvisoAssinatura() {
   const acesso = acessoDaAssinatura(perfil);
 
   if (acesso === "ok" && perfil.status_assinatura === "ativa") {
-    return (
-      <div className="border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-sm text-emerald-900">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px]">verified</span>
-            Assinatura ativa.
-          </span>
-          <Link
-            to="/assinatura"
-            className="font-semibold text-primary-dark underline decoration-primary/40 underline-offset-2 hover:text-primary"
-          >
-            Gerenciar assinatura
-          </Link>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   if (acesso === "ok" && perfil.status_assinatura === "trial") {
