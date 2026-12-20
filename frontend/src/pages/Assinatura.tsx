@@ -80,7 +80,7 @@ export default function Assinatura() {
             <div className="border-b border-green-100 bg-primary/5 px-6 py-5">
               <p className="text-sm font-medium text-primary-dark">Plano mensal</p>
               <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-gray-900">R$ 34,99</span>
+                <span className="text-3xl font-bold text-gray-900">R$ 29,99</span>
                 <span className="text-sm text-gray-500">/mês</span>
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function Assinatura() {
                     disabled={carregando !== null}
                     className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {carregando === "checkout" ? "Abrindo checkout..." : "Assinar por R$ 34,99/mês"}
+                    {carregando === "checkout" ? "Abrindo checkout..." : "Assinar por R$ 29,99/mês"}
                   </button>
                 )}
                 {perfil?.status_assinatura && perfil.status_assinatura !== "trial" && (

@@ -480,7 +480,7 @@ export default function Settings() {
                       <div className="min-w-0">
                         <p className="font-medium text-gray-900">
                           {perfil.status_assinatura === "ativa"
-                            ? "Plano ativo — R$ 34,99/mês"
+                            ? "Plano ativo — R$ 29,99/mês"
                             : perfil.status_assinatura === "trial"
                               ? `Teste grátis — ${perfil.dias_restantes_teste ?? 0} ${(perfil.dias_restantes_teste ?? 0) === 1 ? "dia restante" : "dias restantes"}`
                               : "Sem assinatura ativa — modo somente leitura"}
@@ -502,7 +502,7 @@ export default function Settings() {
                           className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-md shadow-primary/20 transition hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                         >
                           <span className="material-symbols-outlined text-lg">workspace_premium</span>
-                          Assinar por R$ 34,99/mês
+                          Assinar por R$ 29,99/mês
                         </Link>
                       )}
 
