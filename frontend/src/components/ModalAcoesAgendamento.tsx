@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { horaDoAgendamento } from "../lib/agendamentos"
+import { useAssinatura } from "../lib/assinatura"
 
 export type AgendamentoModal = {
   id: number
@@ -30,6 +31,7 @@ export default function ModalAcoesAgendamento({
   onReativar,
   onExcluir,
 }: Props) {
+  const { somenteLeitura } = useAssinatura()
   const [confirmacao, setConfirmacao] = useState<"cancelar" | "excluir" | null>(
     null
   )
@@ -228,9 +230,14 @@ export default function ModalAcoesAgendamento({
 
         {!confirmacao && (
           <div className="flex flex-col gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4 sm:px-6">
+            {somenteLeitura && (
+              <p className="mb-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+                Modo somente leitura: assine para editar, cancelar ou excluir agendamentos.
+              </p>
+            )}
             <button
               type="button"
-              disabled={processando}
+              disabled={processando || somenteLeitura}
               onClick={() => onEditar(agendamento)}
               className={`${botaoAcao} bg-primary text-white shadow-sm hover:bg-primary-dark`}
             >
@@ -241,7 +248,7 @@ export default function ModalAcoesAgendamento({
             {cancelado ? (
               <button
                 type="button"
-                disabled={processando}
+                disabled={processando || somenteLeitura}
                 onClick={() => executar("reativar")}
                 className={`${botaoAcao} bg-blue-50 text-blue-700 hover:bg-blue-100`}
               >
@@ -253,7 +260,7 @@ export default function ModalAcoesAgendamento({
             ) : (
               <button
                 type="button"
-                disabled={processando}
+                disabled={processando || somenteLeitura}
                 onClick={() => setConfirmacao("cancelar")}
                 className={`${botaoAcao} border border-gray-200 bg-white text-gray-700 hover:bg-gray-100`}
               >
@@ -266,7 +273,7 @@ export default function ModalAcoesAgendamento({
 
             <button
               type="button"
-              disabled={processando}
+              disabled={processando || somenteLeitura}
               onClick={() => setConfirmacao("excluir")}
               className={`${botaoAcao} border border-red-100 bg-white text-red-600 hover:bg-red-50`}
             >

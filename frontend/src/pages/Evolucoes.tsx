@@ -77,7 +77,7 @@ export default function Evolucoes() {
     "flex size-10 items-center justify-center rounded-xl border border-gray-200 bg-white transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div className="flex h-dvh flex-row overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-row overflow-hidden">
       <Menu />
       <main className="relative flex h-full flex-1 flex-col overflow-hidden">
         <div className="pointer-events-none absolute left-0 top-0 h-64 w-full bg-gradient-to-b from-emerald-100/60 to-transparent"></div>

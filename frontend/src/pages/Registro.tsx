@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { api } from "../lib/api";
 import Menu from "../components/Menu";
+import { useAssinatura } from "../lib/assinatura";
 
 function formatarTelefone(valor: string) {
   valor = valor.replace(/\D/g, "");
@@ -54,6 +55,7 @@ type Feedback = { tipo: "sucesso" | "erro"; mensagem: string } | null;
 export default function Registro() {
 
   const navigate = useNavigate();
+  const { somenteLeitura } = useAssinatura();
 
   const [nomeNovoPaciente, setNomeNovoPaciente] = useState("");
   const [DataDeNascimento, setDataDeNascimento] = useState("");
@@ -124,7 +126,7 @@ export default function Registro() {
     "flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary-dark";
 
   return (
-    <div className="flex h-dvh flex-row overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-row overflow-hidden">
       <Menu />
       <main className="relative flex h-full flex-1 flex-col overflow-hidden">
         <div className="pointer-events-none absolute left-0 top-0 h-64 w-full bg-gradient-to-b from-emerald-100/60 to-transparent"></div>
@@ -402,7 +404,8 @@ export default function Registro() {
                 </button>
                 <button
                   type="submit"
-                  disabled={salvando}
+                  disabled={salvando || somenteLeitura}
+                  title={somenteLeitura ? "Assinatura necessária para cadastrar" : undefined}
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span className="material-symbols-outlined text-[18px]">
@@ -411,6 +414,12 @@ export default function Registro() {
                   {salvando ? "Salvando..." : "Salvar cadastro"}
                 </button>
               </div>
+              {somenteLeitura && (
+                <p className="border-t border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:px-6 md:px-8">
+                  Modo somente leitura: assine para cadastrar pacientes.{" "}
+                  <Link to="/assinatura" className="font-semibold underline underline-offset-2">Ver assinatura</Link>
+                </p>
+              )}
             </form>
           </div>
         </div>

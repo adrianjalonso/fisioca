@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
 import { useEffect, useState } from "react";
 import { useUser } from "../context/useUser";
+import { useAssinatura } from "../lib/assinatura";
 import type { ConflitoAgendamento } from "../lib/agendamentos";
 import {
   dataDeHojeParaInput,
@@ -35,6 +36,7 @@ const MENSAGEM_TERMINO_INVALIDO = "O término deve ser depois do início.";
 
 export default function NovoAgendamento() {
   const { IdUser } = useUser();
+  const { somenteLeitura } = useAssinatura();
   const navigate = useNavigate();
   const { id: idAgendamento } = useParams();
   const editando = Boolean(idAgendamento);
@@ -208,7 +210,7 @@ export default function NovoAgendamento() {
   const rotulo = "text-sm font-medium text-gray-700";
 
   return (
-    <div className="flex h-dvh flex-row overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-row overflow-hidden">
       <Menu />
 
       <main className="relative flex h-full flex-1 flex-col overflow-hidden">
@@ -534,9 +536,11 @@ export default function NovoAgendamento() {
                   type="submit"
                   disabled={
                     salvando ||
+                    somenteLeitura ||
                     carregandoAgendamento ||
                     pacientes.length === 0
                   }
+                  title={somenteLeitura ? "Assinatura necessária para salvar" : undefined}
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span className="material-symbols-outlined text-[18px]">
@@ -554,6 +558,12 @@ export default function NovoAgendamento() {
                       : "Salvar agendamento"}
                 </button>
               </div>
+              {somenteLeitura && (
+                <p className="border-t border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:px-6 md:px-8">
+                  Modo somente leitura: assine para criar ou editar agendamentos.{" "}
+                  <Link to="/assinatura" className="font-semibold underline underline-offset-2">Ver assinatura</Link>
+                </p>
+              )}
             </form>
           </div>
         </div>

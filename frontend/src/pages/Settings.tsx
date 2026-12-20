@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import Menu from "../components/Menu";
 import { useUser } from "../context/useUser";
 import { logout, salvarSessao } from "../lib/auth";
+import { useAssinatura } from "../lib/assinatura";
+import { abrirPortalAssinatura } from "../services/stripe.service";
 import {
   getProfile,
   updateProfile,
@@ -17,6 +20,9 @@ const iconeCampo =
 
 export default function Settings() {
   const { titulo, nome, IdUser, email, atualizarUsuario } = useUser();
+  const { perfil, somenteLeitura } = useAssinatura();
+  const [abrindoPortal, setAbrindoPortal] = useState(false);
+  const [erroAssinatura, setErroAssinatura] = useState("");
 
   const [editando, setEditando] = useState(false);
   const [carregando, setCarregando] = useState(true);
@@ -200,7 +206,7 @@ export default function Settings() {
   const iconeOlho = senhasVisiveis ? "visibility_off" : "visibility";
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden">
+    <div className="flex h-full min-h-0 w-full overflow-hidden">
       <Menu />
 
       <main className="relative flex h-full flex-1 flex-col overflow-hidden">
@@ -430,6 +436,120 @@ export default function Settings() {
                 </div>
               )}
             </section>
+
+            {/* Assinatura */}
+            {perfil && !perfil.isento_pagamento && (
+              <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+                <div className="border-b border-gray-100 p-4 sm:p-6">
+                  <h2 className="text-lg font-bold">Assinatura</h2>
+                  <p className="text-sm text-gray-500">
+                    Gerencie seu plano, cartão e cobranças.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-4 p-4 sm:p-6">
+                  {erroAssinatura && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 ring-1 ring-red-100"
+                    >
+                      <span className="material-symbols-outlined text-xl">error</span>
+                      {erroAssinatura}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
+                          somenteLeitura
+                            ? "bg-rose-100 text-rose-700"
+                            : perfil.status_assinatura === "trial"
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-primary/10 text-primary-dark"
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-xl">
+                          {somenteLeitura
+                            ? "lock"
+                            : perfil.status_assinatura === "trial"
+                              ? "schedule"
+                              : "credit_card"}
+                        </span>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-medium text-gray-900">
+                          {perfil.status_assinatura === "ativa"
+                            ? "Plano ativo — R$ 34,99/mês"
+                            : perfil.status_assinatura === "trial"
+                              ? `Teste grátis — ${perfil.dias_restantes_teste ?? 0} ${(perfil.dias_restantes_teste ?? 0) === 1 ? "dia restante" : "dias restantes"}`
+                              : "Sem assinatura ativa — modo somente leitura"}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {somenteLeitura
+                            ? "Você pode ver e exportar seus dados. Assine para voltar a criar e editar."
+                            : perfil.status_assinatura === "trial"
+                              ? "Se assinar durante o teste, o cartão é cadastrado e a cobrança só começa no fim do teste."
+                              : "Atualize cartão, veja faturas ou cancele pelo portal do Stripe."}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                      {perfil.status_assinatura !== "ativa" && (
+                        <Link
+                          to="/assinatura"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-md shadow-primary/20 transition hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                        >
+                          <span className="material-symbols-outlined text-lg">workspace_premium</span>
+                          Assinar por R$ 34,99/mês
+                        </Link>
+                      )}
+
+                      {(perfil.status_assinatura === "ativa" ||
+                        perfil.status_assinatura === "inadimplente" ||
+                        perfil.status_assinatura === "cancelada") && (
+                        <button
+                          type="button"
+                          disabled={abrindoPortal}
+                          onClick={async () => {
+                            setErroAssinatura("");
+                            setAbrindoPortal(true);
+                            try {
+                              const { url } = await abrirPortalAssinatura();
+                              window.location.href = url;
+                            } catch (e) {
+                              setErroAssinatura(
+                                e instanceof Error
+                                  ? e.message
+                                  : "Não foi possível abrir o portal da assinatura."
+                              );
+                              setAbrindoPortal(false);
+                            }
+                          }}
+                          className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-60 ${
+                            perfil.status_assinatura === "ativa"
+                              ? "bg-primary text-white shadow-md shadow-primary/20 hover:bg-primary-dark"
+                              : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-lg">
+                            {abrindoPortal ? "progress_activity" : "open_in_new"}
+                          </span>
+                          {abrindoPortal ? "Abrindo..." : "Gerenciar assinatura"}
+                        </button>
+                      )}
+
+                      {perfil.status_assinatura === "ativa" && (
+                        <p className="text-xs text-gray-500">
+                          Cartão, faturas e cancelamento pelo Stripe.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Segurança */}
             <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">

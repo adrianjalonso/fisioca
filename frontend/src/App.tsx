@@ -18,6 +18,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import EsqueciSenha from "./pages/EsqueciSenha";
 import RedefinirSenha from "./pages/RedefinirSenha";
+import Assinatura from "./pages/Assinatura";
 
 
 export default function App() {
@@ -91,6 +92,7 @@ export default function App() {
           <Route path="/pacientes/:id" element={<FichaPaciente />} />
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/assinatura" element={<Assinatura />} />
           <Route path="/evolucoes" element={<Evolucoes />} />
           <Route path="/novaevolucao" element={<NovaEvolucao />} />
           <Route path="/novoagendamento" element={<NovoAgendamento />} />

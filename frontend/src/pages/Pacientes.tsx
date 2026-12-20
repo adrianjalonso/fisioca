@@ -4,6 +4,7 @@ import { Skeleton } from "../components/Skeleton";
 import { api } from "../lib/api";
 import { useEffect, useState, useRef } from "react";
 import { useUser } from "../context/useUser";
+import { useAssinatura } from "../lib/assinatura";
 import { createPortal } from "react-dom";
 
 interface EvolucaoPaciente {
@@ -62,6 +63,7 @@ export default function PacientesPage() {
   const navigate = useNavigate();
 
   const { IdUser } = useUser();
+  const { somenteLeitura } = useAssinatura();
   const [totalPacientes, setTotalPacientes] = useState(0);
   const [pacientes, setPacientes] = useState<Pacientes[]>([]);
   const [pacientesAtivos, setPacientesAtivos] = useState(0);
@@ -216,7 +218,7 @@ async function reativarPaciente(paciente: Pacientes) {
     "flex w-full items-center gap-3 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:bg-emerald-50";
 
   return (
-    <div className="flex h-dvh flex-row overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-row overflow-hidden">
       <Menu />
       <main className="relative flex h-full flex-1 flex-col overflow-hidden">
         <div className="pointer-events-none absolute left-0 top-0 h-64 w-full bg-gradient-to-b from-emerald-100/60 to-transparent"></div>
@@ -732,7 +734,8 @@ async function reativarPaciente(paciente: Pacientes) {
 
               <button
                 type="button"
-                disabled={processando}
+                disabled={processando || somenteLeitura}
+                title={somenteLeitura ? "Assinatura necessária para alterar status" : undefined}
                 onClick={darAlta}
                 className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50"
               >
@@ -787,6 +790,8 @@ async function reativarPaciente(paciente: Pacientes) {
               <button
                 type="button"
                 role="menuitem"
+                disabled={somenteLeitura}
+                title={somenteLeitura ? "Assinatura necessária para registrar evolução" : undefined}
                 onClick={() => {
                   navigate("/novaevolucao", {
                     state: {
@@ -795,7 +800,7 @@ async function reativarPaciente(paciente: Pacientes) {
                   });
                   setMenuAberto(null);
                 }}
-                className={itemMenu}
+                className={`${itemMenu} disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 <span className="material-symbols-outlined text-xl text-gray-500">
                   clinical_notes
@@ -806,13 +811,15 @@ async function reativarPaciente(paciente: Pacientes) {
               <button
                 type="button"
                 role="menuitem"
+                disabled={somenteLeitura}
+                title={somenteLeitura ? "Assinatura necessária para editar" : undefined}
                 onClick={() => {
                   setMenuAberto(null);
                   navigate(`/pacientes/${pacienteDoMenu.id}`, {
                     state: { editar: true },
                   });
                 }}
-                className={itemMenu}
+                className={`${itemMenu} disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 <span className="material-symbols-outlined text-xl text-gray-500">
                   edit
@@ -828,11 +835,13 @@ async function reativarPaciente(paciente: Pacientes) {
                   <button
                     type="button"
                     role="menuitem"
+                    disabled={somenteLeitura}
+                    title={somenteLeitura ? "Assinatura necessária para alterar status" : undefined}
                     onClick={() => {
                       setMenuAberto(null);
                       setConfirmarAlta(pacienteDoMenu);
                     }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:bg-emerald-50"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="material-symbols-outlined text-xl">
                       check_circle
@@ -843,8 +852,10 @@ async function reativarPaciente(paciente: Pacientes) {
                   <button
                     type="button"
                     role="menuitem"
+                    disabled={somenteLeitura}
+                    title={somenteLeitura ? "Assinatura necessária para alterar status" : undefined}
                     onClick={() => reativarPaciente(pacienteDoMenu)}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus:outline-none focus-visible:bg-blue-50"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus:outline-none focus-visible:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="material-symbols-outlined text-xl">
                       restart_alt

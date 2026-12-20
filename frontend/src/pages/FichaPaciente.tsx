@@ -4,6 +4,7 @@ import Menu from "../components/Menu";
 import { Skeleton } from "../components/Skeleton";
 import { api } from "../lib/api";
 import { useUser } from "../context/useUser";
+import { useAssinatura } from "../lib/assinatura";
 
 interface PacienteFicha {
   id: number;
@@ -283,6 +284,7 @@ export default function FichaPaciente() {
   const location = useLocation();
   const navigate = useNavigate();
   const { IdUser, nome: nomeUser, titulo } = useUser();
+  const { somenteLeitura } = useAssinatura();
 
   const [paciente, setPaciente] = useState<PacienteFicha | null>(null);
   const [evolucoes, setEvolucoes] = useState<Evolucao[]>([]);
@@ -448,7 +450,7 @@ setSalvando(false);
     : evolucoes.slice(0, EVOLUCOES_VISIVEIS);
 
   return (
-    <div className="flex h-dvh flex-row overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-row overflow-hidden">
       <Menu />
       <main className="relative flex h-full flex-1 flex-col overflow-hidden">
         <div className="pointer-events-none absolute left-0 top-0 h-64 w-full bg-gradient-to-b from-emerald-100/60 to-transparent"></div>
@@ -653,7 +655,9 @@ setSalvando(false);
                         <button
                           type="button"
                           onClick={iniciarEdicao}
-                          className="flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary-dark transition-colors hover:bg-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                          disabled={somenteLeitura}
+                          title={somenteLeitura ? "Assinatura necessária para editar" : undefined}
+                          className="flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary-dark transition-colors hover:bg-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <span className="material-symbols-outlined text-lg">
                             edit
@@ -872,7 +876,8 @@ setSalvando(false);
                           </button>
                           <button
                             type="submit"
-                            disabled={salvando}
+                            disabled={salvando || somenteLeitura}
+                            title={somenteLeitura ? "Assinatura necessária para salvar" : undefined}
                             className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <span className="material-symbols-outlined text-[18px]">

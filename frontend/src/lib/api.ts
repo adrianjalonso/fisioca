@@ -97,7 +97,12 @@ export async function api<T = unknown>(
     logout()
   }
 
-  if (!resp.ok) throw new ApiError(resp.status, corpo)
+  if (!resp.ok) {
+    if (resp.status === 402) {
+      window.dispatchEvent(new CustomEvent("fisioca:assinatura-402"))
+    }
+    throw new ApiError(resp.status, corpo)
+  }
   return corpo as T
 }
 

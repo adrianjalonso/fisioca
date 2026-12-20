@@ -1,12 +1,19 @@
 import api from "../api/api";
 import { api as request } from "../lib/api";
 
+export type StatusAssinatura = "trial" | "ativa" | "inadimplente" | "cancelada";
+
 export type Perfil = {
   user_id: number;
   user_nome: string;
   user_email: string;
   titulo: string | null;
   crefito: string | null;
+  status_assinatura?: StatusAssinatura;
+  trial_ends_at?: string | null;
+  dias_restantes_teste?: number;
+  current_period_end?: string | null;
+  isento_pagamento?: boolean;
 };
 
 export type DadosPerfil = {
